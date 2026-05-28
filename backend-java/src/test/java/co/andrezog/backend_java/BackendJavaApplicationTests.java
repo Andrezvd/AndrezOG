@@ -1,10 +1,10 @@
-package az.andrezog;
+package co.andrezog.backend_java;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class BackendApplicationTests {
+class BackendJavaApplicationTests {
 
 	@Test
 	void contextLoads() {

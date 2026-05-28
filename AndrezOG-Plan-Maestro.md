@@ -243,6 +243,134 @@ No existen decisiones críticas pendientes para iniciar desarrollo.
 
 ## Fase 1 - Landing profesional (Semanas 2 a 4)
 
+## PRIMERA META: Landing Page Portafolio Interactiva
+## Concepto central
+
+Una experiencia de juego + conversación con IA donde el usuario:
+
+Juega con el teclado (WASD/flechas + F) para mover un personaje en un lienzo negro, agarrar letras apenas visibles y arrastrarlas hasta una zona de formación para revelar el nombre "ANDRÉS OLIVAR".
+
+Chatea con un bot de IA que modifica los estilos visuales de toda la página (colores, tipografías, bordes, etc.) según las preferencias expresadas en lenguaje natural.
+
+🧱 Componentes obligatorios
+1. El juego del nombre oculto (control por teclado)
+Personaje: un punto, círculo o sprite simple que se mueve con WASD o flechas (soporta ambas). El personaje no puede salirse del lienzo.
+
+Letras: cada letra de "ANDRÉS OLIVAR" (incluyendo Ñ y espacio opcional). Inicialmente casi invisibles (gris muy oscuro sobre fondo negro). Se distribuyen en posiciones fijas alrededor del lienzo.
+
+Mecánica de agarre (F):
+
+Si el personaje colisiona con una letra no agarrada ni fijada, al presionar F se "agarra": la letra se vuelve visible brillante y sigue al personaje.
+
+Mientras F se mantiene presionada, la letra se mueve con el personaje.
+
+Al soltar F, ocurre una de dos cosas:
+
+Si el personaje (y por tanto la letra) está dentro del área de formación (rectángulo definido, ej. parte inferior de la pantalla), la letra se fija en la siguiente posición libre de la palabra objetivo, en orden de izquierda a derecha.
+
+Si no está en el área, la letra se suelta en la posición actual del personaje (permanece visible pero no fijada; se puede volver a agarrar).
+
+Solo se puede agarrar una letra a la vez.
+
+Finalización: Cuando todas las letras de "ANDRÉS OLIVAR" están fijadas en orden, se muestra un mensaje de éxito (ej. "¡Descubriste el nombre! Bienvenido al portafolio") y opcionalmente se revela contenido adicional (proyectos, contacto, etc.).
+
+Feedback visual:
+
+La letra agarrada cambia de color/brillo (ej. cian o dorado).
+
+El área de formación resalta cuando el personaje está dentro.
+
+Indicador de letras fijadas (por ejemplo, se muestran en la zona de formación ya visibles y ordenadas).
+
+2. Chatbot de estilo con IA generativa
+Ubicación: Componente flotante (esquina inferior derecha) con un botón para abrir/cerrar el chat.
+
+Conversación inicial: El bot pregunta: "Hola, soy un asistente de diseño. ¿Cómo te gustaría que se viera esta página? Describe el ambiente que prefieres (ej: oscuro y minimalista, futurista neón, naturaleza cálida, etc.)"
+
+Integración con IA:
+
+El texto del usuario se envía al backend (Spring Boot o .NET Core).
+
+El backend llama a la IA (DeepSeek API en modo JSON, o modelo local con Ollama) con un prompt de sistema que exige devolver un objeto JSON con variables CSS predefinidas.
+
+Ejemplo de prompt: "Interpreta el siguiente deseo de estilo del usuario y devuelve únicamente un JSON con algunas de estas claves (solo las que correspondan): --bg-color, --text-color, --primary-color, --font-family, --border-radius, --box-shadow, --letter-glow. Usa valores CSS válidos. No añadas texto fuera del JSON."
+
+El backend devuelve ese JSON al frontend.
+
+Aplicación de estilos:
+
+El frontend recorre el JSON y aplica cada propiedad a document.documentElement.style.setProperty(clave, valor).
+
+Los estilos se aplican globalmente (incluyendo el lienzo del juego, el chat, etc.) usando variables CSS predefinidas en el archivo de estilos global.
+
+Se añade una transición CSS suave (transition: all 0.3s ease) para que los cambios no sean bruscos.
+
+Persistencia opcional: Guardar el último JSON en localStorage para que al recargar la página se mantenga el estilo elegido.
+
+3. Requisitos técnicos compartidos (ambos stacks)
+Backend:
+
+Un único endpoint POST /api/chat-style que recibe { "message": "string" } y responde { "styles": { "--bg-color": "#...", ... } }.
+
+Se comunica con la IA (DeepSeek vía HTTP, o Ollama local).
+
+Frontend:
+
+Juego implementado con HTML Canvas y gestión de estado en TypeScript.
+
+Eventos de teclado a nivel de ventana (prevenir scroll con flechas/WASD).
+
+Componente de chat independiente.
+
+Uso exclusivo de pnpm para gestión de paquetes.
+
+Estilos globales con variables CSS definidas en :root.
+
+🧪 Entregables por stack
+Stack A: Java Spring Boot + Next.js
+Backend: Spring Boot 3.x con un controlador REST.
+
+Frontend: Next.js (App Router o Pages Router), con páginas y componentes en React + TypeScript.
+
+El canvas se implementa dentro de un componente cliente ('use client' en Next.js App Router).
+
+Stack B: .NET + Angular
+Backend: ASP.NET Core 8+ Web API.
+
+Frontend: Angular 17+ con componente standalone para el juego y servicio para el chat.
+
+Uso de Renderer2 para aplicar estilos (aunque también vale directamente document.documentElement.style).
+
+📐 Criterios de aceptación de la primera meta
+El juego permite mover el personaje con WASD y flechas (ambos).
+
+La tecla F agarra y suelta letras según las reglas descritas.
+
+Las letras se fijan correctamente en orden en el área de formación al soltar F dentro de ella.
+
+Al completar "ANDRÉS OLIVAR", se muestra un mensaje de éxito.
+
+El chatbot envía mensajes al backend y recibe JSON de estilos.
+
+Los estilos (colores, tipografías, bordes) se actualizan en tiempo real en toda la interfaz.
+
+El código fuente está comentado y estructurado.
+
+Se puede ejecutar localmente con un solo comando (docker-compose o scripts separados).
+
+🗺️ Plan de implementación recomendado (para cada stack)
+Día 1-2: Configurar proyectos backend y frontend. Endpoint básico de chat que devuelva un JSON de ejemplo (mock). Componente de chat funcional.
+
+Día 3-5: Implementar juego en canvas: movimiento, detección de colisiones, lógica de agarre/fijación sin IA.
+
+Día 6: Integrar IA real (DeepSeek u Ollama) en el backend, con prompt de sistema robusto.
+
+Día 7: Unir juego + chat: que los estilos de IA también afecten al canvas (colores de letras, fondo, brillos). Pulir transiciones y UX.
+
+Día 8: Probar en ambos stacks, ajustar detalles, preparar despliegue.
+
+
+
 Objetivo:
 
 Publicar una presencia profesional clara, moderna y orientada a conversión.
